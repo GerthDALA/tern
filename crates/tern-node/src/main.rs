@@ -2,7 +2,9 @@ use std::{path::PathBuf, time::Duration};
 
 use anyhow::Context;
 use clap::Parser;
+use std::sync::Arc;
 use tern_net::{data_dir, peers_file, Identity, Mesh, MeshConfig};
+use tern_node::api::Api;
 use tern_node::resources::{os_name, Sampler};
 use tokio::sync::watch;
 use tracing::info;
@@ -60,6 +62,7 @@ async fn main() -> anyhow::Result<()> {
         }
     });
 
+    let name = args.name.clone();
     let mesh = Mesh::start(
         MeshConfig {
             name: args.name,
@@ -72,12 +75,19 @@ async fn main() -> anyhow::Result<()> {
                 None => peers_file()?,
             },
         },
-        hb_rx,
+        hb_rx.clone(),
     )
     .await
     .context("starting mesh")?;
+    let api = Arc::new(Api {
+        name,
+        os: os_name(),
+        hb: hb_rx,
+        mesh: Arc::new(mesh),
+    });
+    let server = api.serve().context("binding local socket")?;
     info!("ternd running; Ctrl-C to stop");
     tokio::signal::ctrl_c().await?;
-    drop(mesh);
+    server.abort();
     Ok(())
 }

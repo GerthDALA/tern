@@ -51,6 +51,34 @@ pub enum Message {
     Heartbeat(Heartbeat),
 }
 
+/// Requests from the `tern` CLI to its local daemon (local socket only).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LocalRequest {
+    ListNodes,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum NodeStatus {
+    /// The node answering the request.
+    SelfNode,
+    Online,
+    Offline,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct NodeInfo {
+    pub name: String,
+    pub os: String,
+    pub status: NodeStatus,
+    pub heartbeat: Option<Heartbeat>,
+    pub last_seen_ms: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum LocalResponse {
+    Nodes(Vec<NodeInfo>),
+}
+
 #[derive(Debug, Error)]
 pub enum ProtoError {
     #[error("frame too large: {0} bytes (max {MAX_FRAME_LEN})")]
@@ -145,6 +173,24 @@ mod tests {
             gpu: None,
             idle_secs: None,
         }));
+    }
+
+    #[test]
+    fn local_roundtrip() {
+        let req = encode_frame(&LocalRequest::ListNodes).unwrap();
+        assert_eq!(
+            decode_frame::<LocalRequest>(&req).unwrap(),
+            LocalRequest::ListNodes
+        );
+        let resp = LocalResponse::Nodes(vec![NodeInfo {
+            name: "a".into(),
+            os: "ubuntu".into(),
+            status: NodeStatus::Online,
+            heartbeat: None,
+            last_seen_ms: Some(1200),
+        }]);
+        let f = encode_frame(&resp).unwrap();
+        assert_eq!(decode_frame::<LocalResponse>(&f).unwrap(), resp);
     }
 
     #[test]

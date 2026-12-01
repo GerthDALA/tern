@@ -4,6 +4,7 @@ mod discovery;
 mod error;
 mod fsperm;
 mod identity;
+pub mod local;
 mod mesh;
 mod paths;
 mod tls;
