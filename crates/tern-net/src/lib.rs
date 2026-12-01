@@ -1,14 +1,16 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+//! Tern networking: discovery, identity, mutual-TLS trust and the QUIC mesh.
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+mod discovery;
+mod error;
+mod fsperm;
+mod identity;
+mod mesh;
+mod paths;
+mod tls;
+mod trust;
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
-}
+pub use error::NetError;
+pub use identity::Identity;
+pub use mesh::{Mesh, MeshConfig, PeerSnapshot};
+pub use paths::{data_dir, peers_file, validate_name};
+pub use trust::TrustStore;

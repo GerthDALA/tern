@@ -4,6 +4,17 @@ version = "0.1.0"
 edition.workspace = true
 
 [dependencies]
+mdns-sd = "0.22.0"
+quinn = "0.11.12"
+rcgen = "0.14.10"
+rustls = { version = "0.23.46", features = ["ring"] }
+serde = { version = "1.0.229", features = ["derive"] }
+sha2 = "0.11.3"
+tern-proto = { version = "0.1.0", path = "../tern-proto" }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["full"] }
+toml = "1.2.3"
+tracing = "0.1.44"
 
 [lints]
 workspace = true
