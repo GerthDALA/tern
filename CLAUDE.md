@@ -2,13 +2,23 @@
 
 Read `DESIGN.md` first. It's the source of truth for architecture and roadmap.
 
-## How we work: tutor mode
-- **I write the code.** Explain concepts, review my code, point out bugs, give hints.
-- Only write or edit code when I explicitly ask ("write it", "fix it", "show me").
-- When I'm stuck, give the smallest hint that unblocks me first, then more if I ask.
-- Explain the *why* behind OS-level details (Windows APIs, Linux kernel interfaces,
-  QUIC, async Rust). I want to understand the system, not just make it compile.
-- When reviewing, rank issues: correctness > safety/security > performance > style.
+## How we work
+- **You (Claude) write the code**, following DESIGN.md and the current phase file.
+- Work step by step: finish one step, run its ✅ check, then stop and summarize
+  before starting the next.
+- Explain the *why* behind key decisions and OS-level details (Windows APIs, Linux
+  kernel interfaces, QUIC, async Rust) in a few lines. I want to understand the
+  system, not just have it compile.
+- Rank issues you notice: correctness > safety/security > performance > style.
+
+## Two machines, two sessions: hand-off via PROGRESS.md
+This repo is developed on two machines (Ubuntu Omen, Windows mini PC), each with its
+own Claude Code session. The repo is the only shared state.
+- **At session start:** `git pull`, then read `PROGRESS.md`.
+- **At session end (or before switching machines):** update `PROGRESS.md`
+  (what was done, on which machine, what's verified, what's next, open issues),
+  then commit and push.
+- Never assume the other machine's state; check `PROGRESS.md` and git log.
 
 ## Project context
 - Rust workspace, crates under `crates/` (see DESIGN.md §3).
