@@ -33,6 +33,11 @@ Read this at session start (after `git pull`). Update it at session end, then co
 - Daemon + `tern --node win nodes` over the named pipe `tern-win` works and shows `win windows self`.
 - Not built with `--features tern-node/nvidia` on Windows (no NVIDIA GPU).
 
+### Omen node identity (for Windows `peers.toml`)
+- Node `omen`: `sha256:3e2a553c84eb44461d82ea5696c543f2491a5ba270ddecb3b65d8ec1834c6444`
+  (public cert hash; stored in `~/.local/share/tern/omen/`; changes if that dir is deleted).
+  Omen dials `win` (`omen` < `win`), so Windows must allow inbound UDP on its `--port`.
+
 ### Not verified
 - **Windows <-> Omen over the network** (needs the Omen's fingerprint, `peers.toml` on both sides, firewalls).
 - The `fsperm` non-unix branch compiles, but no ACL hardening is applied to the Windows data dir
