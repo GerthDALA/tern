@@ -50,6 +50,11 @@ Read this at session start (after `git pull`). Update it at session end, then co
   192.168.1.237:5353 on Wi-Fi 2) -> `discovered peer omen` at 01:15:32 -> `peer omen ONLINE (ubuntu, [])` at
   01:15:37 (the Omen's inbound QUIC connection arrived ~5 s after discovery, probably its dial backoff) -> debug
   `heartbeat from omen: ... GTX 1050 ...` every 2 s. `tern --node win nodes` shows `omen online ... GTX 1050`.
+- **Kill/restart of `win` (killed from Windows, 2026-12-02):** `ternd win` killed and restarted twice. The Omen
+  re-dialed and `omen` was back ONLINE on win after 6.2 s (restart with no gap) and 3.1 s (restart after 10 s down),
+  then stayed online. Times vary like the Omen's 1/2/4/8 s dial backoff. **Still to confirm on the Omen:** its log
+  should show `win` going offline ~6 s after the kill, then ONLINE again (`tern --node omen nodes`).
+  The reverse (kill the Omen, watch win mark it offline in ~6 s) is not tested.
 - Not yet checked: kill/restart of one side across machines, and an unknown third node
   across machines (both pass locally on Ubuntu). The optional `addr` field in peers.toml is not needed.
 
