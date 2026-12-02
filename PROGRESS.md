@@ -4,7 +4,7 @@ Read this at session start (after `git pull`). Update it at session end, then co
 
 ## Current state
 
-**Phase 0 (mesh core): implemented and verified on Ubuntu (Omen). Windows not yet done.**
+**Phase 0 (mesh core): implemented and verified on Ubuntu (Omen). Windows builds and runs standalone; the cross-machine check (Windows <-> Omen) is still pending.**
 
 | Step | What | Status |
 |---|---|---|
@@ -23,17 +23,28 @@ Read this at session start (after `git pull`). Update it at session end, then co
   restart b -> reconnects; node not in `peers.toml` is rejected at the TLS handshake.
 - `tern --node a nodes` shows `a self` and `b online` with live CPU / RAM / GTX stats.
 
+### Verified on Windows mini PC, 2026-12-02
+- Rust 1.100.1, `stable-x86_64-pc-windows-msvc`. `cargo build --workspace`: no Windows-only compile errors.
+- `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (4 pass): clean.
+- `ternd --name win --fingerprint` works; identity is stored in `%LOCALAPPDATA%\tern\win\` (cert.der, key.der).
+  Fingerprint of node `win`: `sha256:bbe68d835fc2f3453a5df5faa655a2ff192abea927f126b3572250818a6cec27`
+  (a public cert hash, safe to share; it changes if that dir is deleted).
+- `ternd --print-resources` shows CPU/RAM; GPU is `None` (AMD iGPU, no NVML), as expected.
+- Daemon + `tern --node win nodes` over the named pipe `tern-win` works and shows `win windows self`.
+- Not built with `--features tern-node/nvidia` on Windows (no NVIDIA GPU).
+
 ### Not verified
-- **Nothing has been built or run on Windows.** Windows-only code (`%APPDATA%` paths, named pipe
-  for the local socket, `fsperm` non-unix branch) is written but never compiled.
+- **Windows <-> Omen over the network** (needs the Omen's fingerprint, `peers.toml` on both sides, firewalls).
+- The `fsperm` non-unix branch compiles, but no ACL hardening is applied to the Windows data dir
+  (it sits under the user's profile, which is user-private by default). Not checked further.
 - `ufw` rules (mDNS 5353/udp, QUIC ports) were not checked: `sudo` needs a password here
   and the single-machine tests did not need them. Cross-machine tests will.
 - Raspberry Pi / aarch64 build.
 
 ## Next (Phase 0 finish)
-On the Windows mini PC:
-1. `git pull`, install Rust (MSVC toolchain), `cargo build`; fix any Windows-only compile errors.
-2. `ternd --name <win-name> --port 7001 --fingerprint`; get the Omen's fingerprint the same way.
+Windows steps 1-2 (build, own fingerprint) are done, see above. Remaining:
+2. On the Omen: `git pull`, `ternd --name omen --fingerprint`, and record it here. Dial rule: the name that
+   sorts first dials (`omen` < `win`, so the Omen dials Windows; Windows must be reachable on its QUIC port).
 3. Add each machine to the other's `~/.config/tern/peers.toml` (`%APPDATA%\tern\peers.toml` on Windows).
 4. Allow UDP 5353 and the QUIC port in both firewalls (Windows Defender Firewall, `ufw`).
 5. Done when `tern nodes` on Windows shows the Omen with live CPU/RAM/GPU (DESIGN.md §7).
