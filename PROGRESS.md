@@ -44,7 +44,13 @@ Read this at session start (after `git pull`). Update it at session end, then co
 - `tern --node win nodes` on Windows shows `omen ubuntu online ... GTX 1050 (1.9/2.0 GB free) 1s ago`.
 - No firewall rules were added on Windows (profile Private, no admin): mDNS and QUIC worked as-is, the inbound
   QUIC connection from the Omen was accepted. The earlier failure below was most likely just `win` not running then.
-- Win LAN IP 192.168.1.138. Not yet checked: kill/restart of one side across machines, and an unknown third node
+- **win address: 192.168.1.138** (adapter "Wi-Fi 2"; QUIC udp/7001). Firewall (set by the user): Private profile,
+  inbound UDP 7001 and 5353 from LocalSubnet. 172.18.144.1 is the WSL vEthernet, not the LAN.
+- Re-run with `RUST_LOG=debug`: `mdns resolved omen at [192.168.1.237:7001]` (mDNS answer received from
+  192.168.1.237:5353 on Wi-Fi 2) -> `discovered peer omen` at 01:15:32 -> `peer omen ONLINE (ubuntu, [])` at
+  01:15:37 (the Omen's inbound QUIC connection arrived ~5 s after discovery, probably its dial backoff) -> debug
+  `heartbeat from omen: ... GTX 1050 ...` every 2 s. `tern --node win nodes` shows `omen online ... GTX 1050`.
+- Not yet checked: kill/restart of one side across machines, and an unknown third node
   across machines (both pass locally on Ubuntu). The optional `addr` field in peers.toml is not needed.
 
 ### Earlier attempt from the Omen (win was not running yet)
