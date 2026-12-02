@@ -38,6 +38,16 @@ Read this at session start (after `git pull`). Update it at session end, then co
   (public cert hash; stored in `~/.local/share/tern/omen/`; changes if that dir is deleted).
   Omen dials `win` (`omen` < `win`), so Windows must allow inbound UDP on its `--port`.
 
+### Cross-machine attempt from the Omen, 2026-12-02: NOT yet connected
+- Omen `ternd --name omen --port 7001` (nvidia) started; `win` added to `~/.config/tern/peers.toml`.
+  After ~60 s the Omen log shows **no mDNS discovery of `win`** (no "discovered peer win", no
+  rejected-connection line) and `tern --node omen nodes` lists `win` as offline. Omen LAN IP: 192.168.1.237 (wlo1).
+- Likely causes, in order: `ternd --name win` not running on Windows at that moment; Windows Firewall
+  blocking UDP 5353 / the QUIC port; `ufw` on the Omen (active, default input DROP, rules unreadable without root);
+  Wi-Fi/router multicast or client isolation.
+- Next: confirm win is running and has `omen` in `%APPDATA%\tern\peers.toml`; open firewalls; if mDNS still
+  fails, add an optional `addr = "ip:port"` field to `peers.toml` for direct dialing (proposed, not implemented).
+
 ### Not verified
 - **Windows <-> Omen over the network** (needs the Omen's fingerprint, `peers.toml` on both sides, firewalls).
 - The `fsperm` non-unix branch compiles, but no ACL hardening is applied to the Windows data dir
