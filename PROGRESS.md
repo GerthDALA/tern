@@ -38,7 +38,16 @@ Read this at session start (after `git pull`). Update it at session end, then co
   (public cert hash; stored in `~/.local/share/tern/omen/`; changes if that dir is deleted).
   Omen dials `win` (`omen` < `win`), so Windows must allow inbound UDP on its `--port`.
 
-### Cross-machine attempt from the Omen, 2026-12-02: NOT yet connected
+### Cross-machine VERIFIED from Windows, 2026-12-02 (Phase 0 "done when" met)
+- Windows `%APPDATA%\tern\peers.toml` trusts `omen`; `ternd --name win --port 7001` started with Omen already running.
+- Log: `discovered peer omen at [192.168.1.237:7001]` then `peer omen ONLINE (ubuntu, [])` within ~1.5 s.
+- `tern --node win nodes` on Windows shows `omen ubuntu online ... GTX 1050 (1.9/2.0 GB free) 1s ago`.
+- No firewall rules were added on Windows (profile Private, no admin): mDNS and QUIC worked as-is, the inbound
+  QUIC connection from the Omen was accepted. The earlier failure below was most likely just `win` not running then.
+- Win LAN IP 192.168.1.138. Not yet checked: kill/restart of one side across machines, and an unknown third node
+  across machines (both pass locally on Ubuntu). The optional `addr` field in peers.toml is not needed.
+
+### Earlier attempt from the Omen (win was not running yet)
 - Omen `ternd --name omen --port 7001` (nvidia) started; `win` added to `~/.config/tern/peers.toml`.
   After ~60 s the Omen log shows **no mDNS discovery of `win`** (no "discovered peer win", no
   rejected-connection line) and `tern --node omen nodes` lists `win` as offline. Omen LAN IP: 192.168.1.237 (wlo1).
