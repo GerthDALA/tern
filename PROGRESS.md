@@ -4,7 +4,7 @@ Read this at session start (after `git pull`). Update it at session end, then co
 
 ## Current state
 
-**Phase 0 (mesh core): implemented and verified on Ubuntu (Omen). Windows builds and runs standalone; the cross-machine check (Windows <-> Omen) is still pending.**
+**Phase 0 (mesh core): implemented and verified on Ubuntu (Omen) and on Windows, and cross-machine (Windows <-> Omen) from both sides. The "Phase 0 done when" is met.**
 
 | Step | What | Status |
 |---|---|---|
@@ -53,6 +53,14 @@ Read this at session start (after `git pull`). Update it at session end, then co
 - Not yet checked: kill/restart of one side across machines, and an unknown third node
   across machines (both pass locally on Ubuntu). The optional `addr` field in peers.toml is not needed.
 
+### Cross-machine VERIFIED from the Omen, 2026-12-02
+- Omen log: `discovered peer win at [192.168.1.138:7001]` then `peer win ONLINE (windows, [])` ~0.5 s later.
+- `tern --node omen nodes` shows `win windows online 1% 3.3 GB - 0s ago` next to the Omen's own GTX 1050 row.
+- Stable run with `RUST_LOG=tern_net=debug`: 129 heartbeats from win in ~4.5 min, steady ~2 s apart, no OFFLINE.
+- Unexplained: before that run, win flapped 3 times (OFFLINE "no heartbeat for 6s" then ONLINE ~1 s later at
+  01:14:18, 01:14:56, 01:15:36, ~39 s apart). Not reproduced afterwards; may coincide with the Windows session
+  restarting/debugging `ternd`. If it returns, capture logs on both sides at the same moment.
+
 ### Earlier attempt from the Omen (win was not running yet)
 - Omen `ternd --name omen --port 7001` (nvidia) started; `win` added to `~/.config/tern/peers.toml`.
   After ~60 s the Omen log shows **no mDNS discovery of `win`** (no "discovered peer win", no
@@ -64,15 +72,16 @@ Read this at session start (after `git pull`). Update it at session end, then co
   fails, add an optional `addr = "ip:port"` field to `peers.toml` for direct dialing (proposed, not implemented).
 
 ### Not verified
-- **Windows <-> Omen over the network** (needs the Omen's fingerprint, `peers.toml` on both sides, firewalls).
+- Across machines: kill/restart of one side, and rejection of an unknown third node (both pass locally).
 - The `fsperm` non-unix branch compiles, but no ACL hardening is applied to the Windows data dir
   (it sits under the user's profile, which is user-private by default). Not checked further.
-- `ufw` rules (mDNS 5353/udp, QUIC ports) were not checked: `sudo` needs a password here
-  and the single-machine tests did not need them. Cross-machine tests will.
+- `ufw` rules on the Omen were never inspected (`sudo` needs a password). Discovery and the Omen->win dial
+  worked without changes, but if win ever has to dial the Omen, `sudo ufw allow 7001/udp` may be needed.
 - Raspberry Pi / aarch64 build.
 
-## Next (Phase 0 finish)
-Windows steps 1-2 (build, own fingerprint) are done, see above. Remaining:
+## Next
+Phase 0 is complete. Optional hardening of the cross-machine checks before Phase 1: run kill/restart and an
+unknown-node test across the two machines. Original checklist, all done except as noted above:
 2. On the Omen: `git pull`, `ternd --name omen --fingerprint`, and record it here. Dial rule: the name that
    sorts first dials (`omen` < `win`, so the Omen dials Windows; Windows must be reachable on its QUIC port).
 3. Add each machine to the other's `~/.config/tern/peers.toml` (`%APPDATA%\tern\peers.toml` on Windows).
