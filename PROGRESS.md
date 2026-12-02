@@ -62,7 +62,10 @@ Read this at session start (after `git pull`). Update it at session end, then co
 - Omen log: `discovered peer win at [192.168.1.138:7001]` then `peer win ONLINE (windows, [])` ~0.5 s later.
 - `tern --node omen nodes` shows `win windows online 1% 3.3 GB - 0s ago` next to the Omen's own GTX 1050 row.
 - Stable run with `RUST_LOG=tern_net=debug`: 129 heartbeats from win in ~4.5 min, steady ~2 s apart, no OFFLINE.
-- Unexplained: before that run, win flapped 3 times (OFFLINE "no heartbeat for 6s" then ONLINE ~1 s later at
+- **Explained (Windows side):** the flaps below match the three `ternd win` restarts done from Windows at
+  01:14:14, 01:14:51 and 01:15:32 (UTC), ~1 s before each OFFLINE/ONLINE pair. Not a bug. The Omen did detect
+  each kill, and re-accepted win after each restart (this also covers "win killed -> Omen marks offline -> reconnect").
+- (Original note) before that run, win flapped 3 times (OFFLINE "no heartbeat for 6s" then ONLINE ~1 s later at
   01:14:18, 01:14:56, 01:15:36, ~39 s apart). Not reproduced afterwards; may coincide with the Windows session
   restarting/debugging `ternd`. If it returns, capture logs on both sides at the same moment.
 
